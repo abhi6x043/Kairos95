@@ -1,0 +1,172 @@
+Screen {
+    background: #070a08;
+    color: #c9d8c9;
+}
+
+/* ---------------------------------------------------------------- boot */
+#boot-logo {
+    color: #6cf09a;
+    text-align: center;
+    margin: 2 0 1 0;
+    text-style: bold;
+}
+
+#boot-brief {
+    border: round #244a33;
+    background: #0c130f;
+    padding: 1 2;
+    margin: 0 6;
+    height: auto;
+}
+
+#boot-help {
+    text-align: center;
+    margin-top: 1;
+    color: #8aa38f;
+}
+
+/* --------------------------------------------------------------- inbox */
+#inbox-title, #archive-title {
+    text-style: bold;
+    color: #6cf09a;
+    padding: 1 2 0 2;
+}
+
+#inbox-table {
+    height: 1fr;
+    margin: 1 2;
+    border: round #244a33;
+}
+
+#inbox-help {
+    padding: 0 2 1 2;
+    color: #8aa38f;
+}
+
+/* -------------------------------------------------------------- archive */
+#archive-main {
+    height: 1fr;
+}
+
+#archive-table {
+    width: 1fr;
+    margin: 1 1 1 2;
+    border: round #244a33;
+}
+
+#archive-detail {
+    width: 58;
+    height: 1fr;
+    margin: 1 2 1 1;
+    border: round #244a33;
+    padding: 0 1;
+}
+
+#archive-help {
+    padding: 0 2 1 2;
+    color: #8aa38f;
+}
+
+/* ----------------------------------------------------------------- chat */
+#chat-top {
+    padding: 0 2;
+    height: auto;
+    background: #0c130f;
+    border-bottom: solid #1c3326;
+}
+
+#chat-main {
+    height: 1fr;
+}
+
+#chat-log {
+    width: 1fr;
+    height: 1fr;
+    padding: 0 1;
+    border: round #1c3326;
+    margin: 1 1 1 2;
+}
+
+#dossier {
+    width: 52;
+    height: 1fr;
+    padding: 0 1;
+    border: round #244a33;
+    margin: 1 2 1 0;
+}
+
+#dossier-body {
+    height: auto;
+}
+
+#chat-input {
+    margin: 0 2;
+}
+
+#chat-help {
+    padding: 0 2;
+    color: #8aa38f;
+}
+
+.bubble {
+    margin: 0 0 1 0;
+    padding: 0 1;
+    border: round #1c3326;
+    height: auto;
+}
+
+.bubble.kairos {
+    border: round #2f7a52;
+}
+
+.bubble.suspect {
+    border: round #7a6a2f;
+}
+
+.typing {
+    padding: 0 1;
+    color: #8aa38f;
+}
+
+/* ---------------------------------------------------------------- label */
+LabelScreen {
+    align: center middle;
+    background: #000000 60%;
+}
+
+#label-dialog {
+    width: 64;
+    height: auto;
+    padding: 1 2;
+    border: thick #6cf09a;
+    background: #0c130f;
+}
+
+#label-title {
+    text-style: bold;
+    color: #6cf09a;
+}
+
+#label-info {
+    margin-bottom: 1;
+    color: #9bb3a1;
+}
+
+#label-dialog Button {
+    width: 100%;
+    margin: 0 0 1 0;
+}
+
+/* ----------------------------------------------------------- resolution */
+#resolution-body {
+    margin: 2 6;
+    padding: 1 2;
+    border: round #244a33;
+    background: #0c130f;
+    height: auto;
+}
+
+#resolution-actions {
+    align: center middle;
+    height: auto;
+}
