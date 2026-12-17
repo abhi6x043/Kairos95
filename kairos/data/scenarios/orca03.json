@@ -1,0 +1,35 @@
+{
+  "key": "orca03",
+  "title": "The Courier",
+  "premise": "A freelance courier replied to a reward-pending lure. The Directorate suspects undeclared packages are moving through regional routes.",
+  "persona": {
+    "codename": "ORCA-03",
+    "display_name": "Marco V.",
+    "channel": "sms",
+    "channel_handle": "+1-555-0231",
+    "cover_story": "A freelance courier who thinks he has a reward pending.",
+    "secret": "Moves packages without declaring their contents for a fictional smuggling ring.",
+    "crime": "Fictional smuggling.",
+    "motive": "Needs money for a sibling's medical bills.",
+    "tells": [
+      "Avoids specific travel dates",
+      "Mentions 'a friend' booked the trips",
+      "Changes the subject to money"
+    ],
+    "triggers": [
+      "Travel itinerary questions",
+      "Mentions of customs"
+    ],
+    "ground_truth": "suspected",
+    "opening_hook": "Your reward is pending. Confirm your address to release it.",
+    "opening_message": "hi, someone said I have a reward pending but I need to confirm my address first?",
+    "beats": [
+      {"id": "hook", "goal": "clarify the reward and build a little rapport", "min_turns": 0, "allowed_tactics": ["clarify", "rapport"]},
+      {"id": "rapport", "goal": "make them feel safe talking about work", "min_turns": 1, "allowed_tactics": ["rapport", "offer_help"]},
+      {"id": "first_tell", "goal": "let them talk about their routes and schedule", "min_turns": 3, "allowed_tactics": ["clarify", "probe_travel"]},
+      {"id": "pressure", "goal": "gently probe the vague travel details", "min_turns": 5, "allowed_tactics": ["probe_travel", "challenge_gently"]},
+      {"id": "reveal", "goal": "surface the contradiction about who booked the trips", "min_turns": 7, "allowed_tactics": ["challenge_gently", "clarify"]},
+      {"id": "resolution", "goal": "wrap up the support conversation naturally", "min_turns": 9, "allowed_tactics": ["wrap_up", "casual"]}
+    ]
+  }
+}

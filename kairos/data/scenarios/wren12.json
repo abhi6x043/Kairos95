@@ -1,0 +1,34 @@
+{
+  "key": "wren12",
+  "title": "The Lucky Draw",
+  "premise": "A schoolteacher replied to a gift-card lure. Early signals look like a false positive: she is embarrassed, chatty, and consistent.",
+  "persona": {
+    "codename": "WREN-12",
+    "display_name": "Dana P.",
+    "channel": "sms",
+    "channel_handle": "+1-555-0188",
+    "cover_story": "A schoolteacher who got a lucky-draw text and wants the gift card.",
+    "secret": "Nothing illegal. She is just embarrassed that she replied to a scam-looking text.",
+    "crime": "None.",
+    "motive": "Wants the gift card and is curious whether it is real.",
+    "tells": [
+      "Laughs at herself",
+      "Asks whether it is a scam",
+      "Gives consistent dates and names"
+    ],
+    "triggers": [
+      "Pressure",
+      "Being accused"
+    ],
+    "ground_truth": "clean",
+    "opening_hook": "You have won a 500 USD gift card. Reply to claim your reward.",
+    "opening_message": "hey is this about the gift card? my friend said it might be a scam lol",
+    "beats": [
+      {"id": "hook", "goal": "clarify the reward and reassure them", "min_turns": 0, "allowed_tactics": ["clarify", "rapport"]},
+      {"id": "rapport", "goal": "keep it light and friendly", "min_turns": 1, "allowed_tactics": ["rapport", "casual"]},
+      {"id": "first_tell", "goal": "learn a little about them without pressure", "min_turns": 3, "allowed_tactics": ["casual", "clarify"]},
+      {"id": "pressure", "goal": "check consistency gently", "min_turns": 5, "allowed_tactics": ["clarify", "challenge_gently"]},
+      {"id": "resolution", "goal": "close the loop warmly", "min_turns": 7, "allowed_tactics": ["wrap_up", "casual"]}
+    ]
+  }
+}

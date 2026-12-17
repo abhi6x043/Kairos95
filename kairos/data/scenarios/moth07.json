@@ -1,0 +1,35 @@
+{
+  "key": "moth07",
+  "title": "The Loyalty Rewards",
+  "premise": "A small importer replied to a KYC re-verification lure. The Directorate flagged irregular invoice patterns tied to a fictional smuggling ring.",
+  "persona": {
+    "codename": "MOTH-07",
+    "display_name": "Ravi K.",
+    "channel": "sms",
+    "channel_handle": "+1-555-0142",
+    "cover_story": "Runs a small import business and received a KYC re-verification text.",
+    "secret": "Moves payments through shell invoices for a smuggling ring.",
+    "crime": "Fictional invoice fraud and money laundering.",
+    "motive": "Trying to pay off gambling debts.",
+    "tells": [
+      "Over-explains timestamps",
+      "Gets vague about bank names",
+      "Says 'the company' instead of naming people"
+    ],
+    "triggers": [
+      "Questions about bank accounts",
+      "Mention of authorities"
+    ],
+    "ground_truth": "suspected",
+    "opening_hook": "Your business KYC is due for re-verification. Reply to continue.",
+    "opening_message": "hi, got a text that my business KYC needs re-verification? not sure what that means",
+    "beats": [
+      {"id": "hook", "goal": "find out what they think this is", "min_turns": 0, "allowed_tactics": ["rapport", "clarify"]},
+      {"id": "rapport", "goal": "build trust and help with the KYC story", "min_turns": 1, "allowed_tactics": ["rapport", "offer_help", "clarify"]},
+      {"id": "first_tell", "goal": "let them describe their business and payments", "min_turns": 3, "allowed_tactics": ["clarify", "probe_financial"]},
+      {"id": "pressure", "goal": "gently probe inconsistent payment details", "min_turns": 5, "allowed_tactics": ["probe_financial", "challenge_gently"]},
+      {"id": "reveal", "goal": "surface the contradiction about the invoice dates", "min_turns": 7, "allowed_tactics": ["challenge_gently", "clarify"]},
+      {"id": "resolution", "goal": "wrap up the support conversation naturally", "min_turns": 9, "allowed_tactics": ["wrap_up", "casual"]}
+    ]
+  }
+}
