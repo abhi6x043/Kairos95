@@ -1,0 +1,53 @@
+# Kairos95 configuration. The default profile is the small, low-CPU one.
+# Switch profiles by editing `active`, passing `--profile NAME`, or at runtime
+# in code via `engine.set_model_profile("gpu_quality")`.
+
+[llm]
+active = "cpu_small"
+
+[llm.profiles.cpu_small]
+base_url = "http://127.0.0.1:8080/v1"
+dialogue_model = "qwen2.5-1.5b-instruct"
+analyst_model = "qwen2.5-1.5b-instruct"
+ctx_tokens = 4096
+dialogue_temperature = 0.85
+analyst_temperature = 0.2
+dialogue_max_tokens = 160
+analyst_max_tokens = 500
+timeout_s = 90
+
+[llm.profiles.cpu_tiny]
+base_url = "http://127.0.0.1:8080/v1"
+dialogue_model = "qwen2.5-0.5b-instruct"
+analyst_model = "qwen2.5-0.5b-instruct"
+ctx_tokens = 2048
+dialogue_max_tokens = 120
+analyst_max_tokens = 400
+timeout_s = 120
+
+[llm.profiles.gpu_quality]
+base_url = "http://127.0.0.1:8080/v1"
+analyst_base_url = "http://127.0.0.1:8081/v1"
+dialogue_model = "qwen2.5-7b-instruct"
+analyst_model = "qwen2.5-14b-instruct"
+ctx_tokens = 8192
+dialogue_temperature = 0.8
+analyst_temperature = 0.2
+dialogue_max_tokens = 220
+analyst_max_tokens = 700
+timeout_s = 120
+
+[context]
+recent_messages = 16
+
+[game]
+db_path = "kairos.db"
+min_turns_for_label = 6
+suspected_risk = 0.70
+suspected_conf = 0.60
+suspected_hard_flags = 2
+clean_risk = 0.30
+clean_conf = 0.60
+clean_min_turns = 6
+hard_flag_strength = 0.70
+seed_on_first_run = true
