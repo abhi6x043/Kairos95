@@ -10,6 +10,11 @@ dossier, and file each contact as `suspected`, `clean`, or `unsure`.
 Everything runs locally against a small `llama-server` (llama.cpp) model. Nothing is
 sent to a cloud API.
 
+![Kairos95 demo](kairos/kairos95.png)
+
+> **Note:** The LLM response and the time taken depend on your hardware and the LLM
+> model selected.
+
 ## Features
 
 - **Autopilot or manual chat.** Let Kairos run the conversation, or type the exact
