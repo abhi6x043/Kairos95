@@ -42,6 +42,10 @@ def _backup_db(path: Path) -> None:
     stamp = time.strftime("%Y%m%d-%H%M%S")
     backup = path.with_name(f"{path.name}.bak.{stamp}")
     shutil.copy2(path, backup)
+    for suffix in ("", "-wal", "-shm"):
+        sidecar = path.with_name(f"{path.name}{suffix}")
+        with contextlib.suppress(FileNotFoundError):
+            sidecar.unlink()
     typer.echo(f"Backed up existing case file to {backup}")
 
 

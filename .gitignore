@@ -36,3 +36,6 @@ htmlcov/
 .vscode/
 .DS_Store
 *.swp
+
+# Game data
+exports/
