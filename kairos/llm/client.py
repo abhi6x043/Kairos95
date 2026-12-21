@@ -1,4 +1,4 @@
-"""Async llama-server (OpenAI-compatible) backend."""
+"""Async OpenAI-compatible backend (Ollama, llama.cpp, and cloud APIs)."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ TModel = TypeVar("TModel", bound=BaseModel)
 
 
 class LLMError(RuntimeError):
-    """Raised when the local model cannot be reached or returns garbage."""
+    """Raised when the model endpoint cannot be reached or returns garbage."""
 
 
 class LLMBackend(Protocol):
@@ -53,14 +53,26 @@ class LLMBackend(Protocol):
     async def aclose(self) -> None: ...
 
 
-class LlamaCppBackend:
-    """Talks to a llama.cpp server exposing the OpenAI chat API."""
+class OpenAIBackend:
+    """Talks to any OpenAI-compatible chat API (Ollama, llama.cpp, cloud).
+
+    Ollama and llama.cpp expose OpenAI-compatible ``/v1`` endpoints, so the
+    same client handles local models and OpenAI-compatible cloud providers
+    (OpenAI, OpenRouter, Groq, Together, etc.).
+    """
 
     def __init__(self, profile: LLMProfile) -> None:
         self.profile = profile
+        api_key = profile.resolve_api_key()
+        if not api_key:
+            env_name = profile.api_key_env or "OPENAI_API_KEY"
+            raise LLMError(
+                f"profile {profile.provider!r} requires an API key; set {env_name} "
+                "in the environment or .env"
+            )
         self._dialogue_client = AsyncOpenAI(
             base_url=profile.base_url,
-            api_key="local",
+            api_key=api_key,
             timeout=profile.timeout_s,
             max_retries=1,
         )
@@ -70,7 +82,7 @@ class LlamaCppBackend:
             if analyst_url == profile.base_url
             else AsyncOpenAI(
                 base_url=analyst_url,
-                api_key="local",
+                api_key=api_key,
                 timeout=profile.timeout_s,
                 max_retries=1,
             )
@@ -194,3 +206,7 @@ class LlamaCppBackend:
         await self._dialogue_client.close()
         if self._analyst_client is not self._dialogue_client:
             await self._analyst_client.close()
+
+
+# Backwards-compatible alias for callers that targeted llama.cpp explicitly.
+LlamaCppBackend = OpenAIBackend

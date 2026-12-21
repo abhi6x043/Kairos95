@@ -141,7 +141,7 @@ def test_filing_wrong_label_lowers_calibration(repo, cfg) -> None:
 async def test_profile_switching(repo, cfg) -> None:
     registry = LLMRegistry(cfg)
     engine = Engine(repo, registry.get(), cfg, registry=registry)
-    assert engine.backend.profile.dialogue_model == "qwen2.5-1.5b-instruct"
+    assert engine.backend.profile.dialogue_model == "llama3.2"
 
     engine.set_model_profile("gpu_quality")
     assert engine.cfg.llm.active == "gpu_quality"

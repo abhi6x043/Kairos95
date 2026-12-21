@@ -2,16 +2,19 @@ from __future__ import annotations
 
 import pytest
 
-from kairos.config import AppConfig
+from kairos.config import AppConfig, LLMProfile
 
 
-def test_default_profile_is_cpu_small(tmp_path, monkeypatch) -> None:
+def test_default_profile_is_ollama_llama32(tmp_path, monkeypatch) -> None:
     monkeypatch.delenv("KAIROS_LLM__ACTIVE", raising=False)
     monkeypatch.chdir(tmp_path)
     cfg = AppConfig.load("/nonexistent/config.toml")
-    assert cfg.llm.active == "cpu_small"
+    assert cfg.llm.active == "ollama"
     profile = cfg.llm.get_profile()
-    assert profile.dialogue_model == "qwen2.5-1.5b-instruct"
+    assert profile.provider == "ollama"
+    assert profile.base_url == "http://127.0.0.1:11434/v1"
+    assert profile.dialogue_model == "llama3.2"
+    assert profile.analyst_model == "llama3.2"
     assert profile.analyst_base_url is None
 
 
@@ -67,3 +70,41 @@ def test_unknown_profile_raises() -> None:
     cfg = AppConfig.load("/nonexistent/config.toml", active_profile="does_not_exist")
     with pytest.raises(KeyError):
         cfg.llm.get_profile()
+
+
+def test_provider_base_url_defaults() -> None:
+    assert LLMProfile(provider="ollama").base_url == "http://127.0.0.1:11434/v1"
+    assert LLMProfile(provider="llamacpp").base_url == "http://127.0.0.1:8080/v1"
+    assert LLMProfile(provider="openai").base_url == "https://api.openai.com/v1"
+
+
+def test_cloud_profile_resolves_api_key(monkeypatch) -> None:
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
+    cfg = AppConfig.load("/nonexistent/config.toml", active_profile="openai_cloud")
+    profile = cfg.llm.get_profile()
+    assert profile.provider == "openai"
+    assert profile.resolve_api_key() == "sk-test"
+
+
+def test_cloud_profile_requires_api_key(monkeypatch) -> None:
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    cfg = AppConfig.load("/nonexistent/config.toml", active_profile="openai_cloud")
+    assert cfg.llm.get_profile().resolve_api_key() is None
+
+
+def test_custom_cloud_profile_in_toml(tmp_path) -> None:
+    (tmp_path / "config.toml").write_text(
+        '[llm]\nactive = "openrouter"\n'
+        "[llm.profiles.openrouter]\n"
+        'provider = "openai"\n'
+        'base_url = "https://openrouter.ai/api/v1"\n'
+        'api_key_env = "OPENROUTER_API_KEY"\n'
+        'dialogue_model = "openai/gpt-4o-mini"\n',
+        encoding="utf-8",
+    )
+    cfg = AppConfig.load(tmp_path / "config.toml")
+    profile = cfg.llm.get_profile()
+    assert profile.provider == "openai"
+    assert profile.base_url == "https://openrouter.ai/api/v1"
+    assert profile.dialogue_model == "openai/gpt-4o-mini"
+    assert profile.analyst_model == "openai/gpt-4o-mini"

@@ -3,19 +3,19 @@
 from __future__ import annotations
 
 from ..config import AppConfig
-from .client import LlamaCppBackend
+from .client import OpenAIBackend
 
 
 class LLMRegistry:
     def __init__(self, cfg: AppConfig) -> None:
         self.cfg = cfg
-        self._clients: dict[str, LlamaCppBackend] = {}
+        self._clients: dict[str, OpenAIBackend] = {}
 
-    def get(self, name: str | None = None) -> LlamaCppBackend:
+    def get(self, name: str | None = None) -> OpenAIBackend:
         key = name or self.cfg.llm.active
         if key not in self._clients:
             profile = self.cfg.llm.get_profile(key)
-            self._clients[key] = LlamaCppBackend(profile)
+            self._clients[key] = OpenAIBackend(profile)
         return self._clients[key]
 
     @property

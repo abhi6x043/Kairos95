@@ -1,11 +1,30 @@
-# Kairos95 configuration. The default profile is the small, low-CPU one.
+# Kairos95 configuration. The default profile uses Ollama (llama3.2) on :11434.
 # Switch profiles by editing `active`, passing `--profile NAME`, or at runtime
-# in code via `engine.set_model_profile("gpu_quality")`.
+# in code via `engine.set_model_profile("cpu_small")`.
+#
+# Providers:
+#   ollama   - local Ollama server (OpenAI-compatible /v1 endpoint)
+#   llamacpp - local llama-server (OpenAI-compatible /v1 endpoint)
+#   openai   - any OpenAI-compatible cloud endpoint (OpenAI, OpenRouter, Groq,
+#              Together, Mistral, etc.); set base_url and api_key_env.
 
 [llm]
-active = "cpu_small"
+active = "ollama"
+
+[llm.profiles.ollama]
+provider = "ollama"
+base_url = "http://127.0.0.1:11434/v1"
+dialogue_model = "llama3.2"
+analyst_model = "llama3.2"
+ctx_tokens = 8192
+dialogue_temperature = 0.85
+analyst_temperature = 0.2
+dialogue_max_tokens = 160
+analyst_max_tokens = 500
+timeout_s = 90
 
 [llm.profiles.cpu_small]
+provider = "llamacpp"
 base_url = "http://127.0.0.1:8080/v1"
 dialogue_model = "qwen2.5-1.5b-instruct"
 analyst_model = "qwen2.5-1.5b-instruct"
@@ -17,6 +36,7 @@ analyst_max_tokens = 500
 timeout_s = 90
 
 [llm.profiles.cpu_tiny]
+provider = "llamacpp"
 base_url = "http://127.0.0.1:8080/v1"
 dialogue_model = "qwen2.5-0.5b-instruct"
 analyst_model = "qwen2.5-0.5b-instruct"
@@ -26,12 +46,28 @@ analyst_max_tokens = 400
 timeout_s = 120
 
 [llm.profiles.gpu_quality]
+provider = "llamacpp"
 base_url = "http://127.0.0.1:8080/v1"
 analyst_base_url = "http://127.0.0.1:8081/v1"
 dialogue_model = "qwen2.5-7b-instruct"
 analyst_model = "qwen2.5-14b-instruct"
 ctx_tokens = 8192
 dialogue_temperature = 0.8
+analyst_temperature = 0.2
+dialogue_max_tokens = 220
+analyst_max_tokens = 700
+timeout_s = 120
+
+# Example cloud profile. Put OPENAI_API_KEY in the environment or .env.
+# For another OpenAI-compatible endpoint, change base_url, api_key_env, and models.
+[llm.profiles.openai_cloud]
+provider = "openai"
+base_url = "https://api.openai.com/v1"
+api_key_env = "OPENAI_API_KEY"
+dialogue_model = "gpt-4o-mini"
+analyst_model = "gpt-4o-mini"
+ctx_tokens = 8192
+dialogue_temperature = 0.85
 analyst_temperature = 0.2
 dialogue_max_tokens = 220
 analyst_max_tokens = 700

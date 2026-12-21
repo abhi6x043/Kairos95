@@ -46,10 +46,12 @@ class BootScreen(Screen):
         state = app.repo.get_game_state()
         contacts = app.repo.list_contacts()
         profile = app.cfg.llm.active
-        model = app.engine.backend.profile.dialogue_model
+        backend_profile = app.engine.backend.profile
+        model = backend_profile.dialogue_model
         return (
             f"[bold]DAY {state.day} · WAVE {state.wave}[/]    "
-            f"profile [cyan]{escape(profile)}[/] [dim]({escape(model)})[/]\n"
+            f"profile [cyan]{escape(profile)}[/] "
+            f"[dim]({escape(backend_profile.provider)} · {escape(model)})[/]\n"
             f"[dim]contacts: {len(contacts)} · db: {escape(app.cfg.game.db_path)}[/]\n\n"
             f"{BRIEF}"
         )
