@@ -53,13 +53,15 @@ def run(
     db: str | None = typer.Option(None, "--db", help="Path to the SQLite case file."),
     config: str | None = typer.Option(None, "--config", help="Path to config.toml."),
     profile: str | None = typer.Option(
-        None, "--profile", help="Model profile (cpu_small, cpu_tiny, gpu_quality)."
+        None,
+        "--profile",
+        help="Model profile (ollama, cpu_small, cpu_tiny, gpu_quality, openai_cloud, ...).",
     ),
     new_game: bool = typer.Option(
         False, "--new-game", is_flag=True, help="Back up and start a fresh case file."
     ),
     check: bool = typer.Option(
-        False, "--check", is_flag=True, help="Check the configured llama-server and exit."
+        False, "--check", is_flag=True, help="Check the configured LLM endpoint and exit."
     ),
     export: str | None = typer.Option(
         None,
@@ -92,7 +94,12 @@ def run(
     if check:
 
         async def _check() -> bool:
-            backend = registry.get()
+            try:
+                backend = registry.get()
+            except Exception as exc:  # noqa: BLE001 - surface config errors as offline
+                typer.echo(f"error: {exc}", err=True)
+                await registry.aclose()
+                return False
             ok = await backend.ping()
             await registry.aclose()
             return ok

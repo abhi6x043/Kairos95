@@ -1,8 +1,9 @@
 """Typed configuration with model profiles.
 
-The default profile is ``cpu_small`` so the game runs on low-CPU machines.
-Profiles can be switched in config (``llm.active``), per-run (``--profile``) or
-at runtime in code via ``engine.set_model_profile(name)``.
+The default profile is ``ollama`` using ``llama3.2`` so the game runs locally
+against Ollama. Profiles can target llama.cpp or any OpenAI-compatible cloud
+endpoint and can be switched in config (``llm.active``), per-run
+(``--profile``) or at runtime in code via ``engine.set_model_profile(name)``.
 """
 
 from __future__ import annotations
@@ -10,18 +11,35 @@ from __future__ import annotations
 import os
 import tomllib
 from pathlib import Path
+from typing import Any, Literal
 
 from dotenv import dotenv_values
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
+
+Provider = Literal["ollama", "llamacpp", "openai"]
+
+DEFAULT_BASE_URLS: dict[str, str] = {
+    "ollama": "http://127.0.0.1:11434/v1",
+    "llamacpp": "http://127.0.0.1:8080/v1",
+    "openai": "https://api.openai.com/v1",
+}
+
+DEFAULT_API_KEY_ENVS: dict[str, str] = {
+    "ollama": "OLLAMA_API_KEY",
+    "openai": "OPENAI_API_KEY",
+}
 
 
 class LLMProfile(BaseModel):
-    """One llama-server target. Dialogue and analyst may share a model."""
+    """One OpenAI-compatible LLM target. Dialogue and analyst may share a model."""
 
-    base_url: str = "http://127.0.0.1:8080/v1"
+    provider: Provider = "ollama"
+    base_url: str = DEFAULT_BASE_URLS["ollama"]
     analyst_base_url: str | None = None
-    dialogue_model: str = "qwen2.5-1.5b-instruct"
-    analyst_model: str = "qwen2.5-1.5b-instruct"
+    api_key: str | None = None
+    api_key_env: str | None = None
+    dialogue_model: str = "llama3.2"
+    analyst_model: str = ""
     ctx_tokens: int = 4096
     dialogue_temperature: float = 0.85
     analyst_temperature: float = 0.2
@@ -29,10 +47,58 @@ class LLMProfile(BaseModel):
     analyst_max_tokens: int = 500
     timeout_s: int = 90
 
+    @model_validator(mode="before")
+    @classmethod
+    def _apply_provider_defaults(cls, data: Any) -> Any:
+        if not isinstance(data, dict):
+            return data
+        data = dict(data)
+        provider = data.get("provider", "ollama")
+        if not data.get("base_url"):
+            base_url = DEFAULT_BASE_URLS.get(provider)
+            if base_url:
+                data["base_url"] = base_url
+        return data
+
+    @model_validator(mode="after")
+    def _fill_analyst_model(self) -> LLMProfile:
+        if not self.analyst_model:
+            self.analyst_model = self.dialogue_model
+        return self
+
+    def resolve_api_key(self) -> str | None:
+        """Resolve the API key from env or config; local providers need none."""
+        env_name = self.api_key_env or DEFAULT_API_KEY_ENVS.get(self.provider)
+        if env_name:
+            value = os.getenv(env_name) or self._dotenv_value(env_name)
+            if value:
+                return value
+        if self.api_key:
+            return self.api_key
+        if self.provider in ("ollama", "llamacpp"):
+            return self.provider
+        return None
+
+    @staticmethod
+    def _dotenv_value(name: str) -> str | None:
+        candidate = Path(".env")
+        if not candidate.is_file():
+            return None
+        value = dotenv_values(candidate).get(name)
+        return value if value else None
+
 
 DEFAULT_PROFILES: dict[str, LLMProfile] = {
-    "cpu_small": LLMProfile(),
+    "ollama": LLMProfile(),
+    "cpu_small": LLMProfile(
+        provider="llamacpp",
+        base_url="http://127.0.0.1:8080/v1",
+        dialogue_model="qwen2.5-1.5b-instruct",
+        analyst_model="qwen2.5-1.5b-instruct",
+    ),
     "cpu_tiny": LLMProfile(
+        provider="llamacpp",
+        base_url="http://127.0.0.1:8080/v1",
         dialogue_model="qwen2.5-0.5b-instruct",
         analyst_model="qwen2.5-0.5b-instruct",
         ctx_tokens=2048,
@@ -40,6 +106,7 @@ DEFAULT_PROFILES: dict[str, LLMProfile] = {
         analyst_max_tokens=400,
     ),
     "gpu_quality": LLMProfile(
+        provider="llamacpp",
         base_url="http://127.0.0.1:8080/v1",
         analyst_base_url="http://127.0.0.1:8081/v1",
         dialogue_model="qwen2.5-7b-instruct",
@@ -50,11 +117,22 @@ DEFAULT_PROFILES: dict[str, LLMProfile] = {
         analyst_max_tokens=700,
         timeout_s=120,
     ),
+    "openai_cloud": LLMProfile(
+        provider="openai",
+        base_url="https://api.openai.com/v1",
+        api_key_env="OPENAI_API_KEY",
+        dialogue_model="gpt-4o-mini",
+        analyst_model="gpt-4o-mini",
+        ctx_tokens=8192,
+        dialogue_max_tokens=220,
+        analyst_max_tokens=700,
+        timeout_s=120,
+    ),
 }
 
 
 class LLMConfig(BaseModel):
-    active: str = "cpu_small"
+    active: str = "ollama"
     profiles: dict[str, LLMProfile] = Field(default_factory=lambda: dict(DEFAULT_PROFILES))
 
     def get_profile(self, name: str | None = None) -> LLMProfile:
